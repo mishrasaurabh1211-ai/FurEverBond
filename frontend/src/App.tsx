@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import './App.css'
 import CaregiverSafetyTab from './CaregiverSafetyTab'
+import PetAvatar from './PetAvatar'
 
 type PetState = { mood: number; energy: number; appetite: number; health: number; activity: number }
 type Pet = {
@@ -213,6 +214,17 @@ export default function App() {
 
       {tab === 'avatar' && selectedPet && (
         <div className="grid">
+          <PetAvatar
+            name={selectedPet.name}
+            label={avatarLabel}
+            caption={avatarCaption}
+            onQuickAction={(action) => {
+              if (action === 'treat') setMeal((m) => Math.min(1, Number((m + 0.1).toFixed(2))))
+              if (action === 'play') setWalk((w) => Math.min(120, w + 10))
+              if (action === 'nap') setRest((r) => Math.min(16, r + 1))
+              if (action === 'pet') setAvatarLabel('cheerful')
+            }}
+          />
           <div className="card">
             <label>Active Pet</label>
             <select value={selectedPetId} onChange={(e) => setSelectedPetId(e.target.value)}>
