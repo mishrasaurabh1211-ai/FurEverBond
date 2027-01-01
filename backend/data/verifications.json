@@ -1,0 +1,52 @@
+{
+  "CG-001": {
+    "caregiver_id": "CG-001",
+    "consent_signed": true,
+    "kyc_status": "pass",
+    "home_check_status": "pass",
+    "home_inspection": {
+      "fenced_or_secured": true,
+      "hazards_cleared": true,
+      "dedicated_pet_space": true,
+      "cleanliness_score": 0.9,
+      "video_walkthrough_hash": "vid-sha256-001",
+      "inspector_id": "INSP-01",
+      "notes": "Secure balcony, clean indoor corner."
+    },
+    "background_status": "pass",
+    "violence_flag": false,
+    "fitness_clearance_status": "pass",
+    "medical_clearance_status": "pass",
+    "references_verified_count": 2,
+    "reviewer_id": "ADMIN-01",
+    "evidence_bundle_hash": "bundle-001",
+    "overall_verified": true,
+    "failure_reasons": []
+  },
+  "CG-002": {
+    "caregiver_id": "CG-002",
+    "consent_signed": true,
+    "kyc_status": "pass",
+    "home_check_status": "pass",
+    "home_inspection": {
+      "fenced_or_secured": true,
+      "hazards_cleared": true,
+      "dedicated_pet_space": true,
+      "cleanliness_score": 0.9,
+      "video_walkthrough_hash": "vid-sha256-001",
+      "inspector_id": "INSP-01",
+      "notes": "Secure balcony, clean indoor corner."
+    },
+    "background_status": "pass",
+    "violence_flag": true,
+    "fitness_clearance_status": "pass",
+    "medical_clearance_status": "pass",
+    "references_verified_count": 2,
+    "reviewer_id": "ADMIN-01",
+    "evidence_bundle_hash": "bundle-001",
+    "overall_verified": false,
+    "failure_reasons": [
+      "Disqualifying violence/abuse flag present."
+    ]
+  }
+}

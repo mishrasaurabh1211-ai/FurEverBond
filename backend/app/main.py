@@ -4,6 +4,7 @@ from backend.app.api.campaigns import router as campaigns_router
 from backend.app.api.ledger import router as ledger_router
 from backend.app.api.match import router as match_router
 from backend.app.api.pets import router as pets_router
+from backend.app.api.verification import router as verification_router
 
 app = FastAPI(
     title="FurEverBond API",
@@ -23,6 +24,7 @@ app.include_router(match_router)
 app.include_router(pets_router)
 app.include_router(ledger_router)
 app.include_router(campaigns_router)
+app.include_router(verification_router)
 
 
 @app.get("/health")

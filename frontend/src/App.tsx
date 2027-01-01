@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import './App.css'
+import CaregiverSafetyTab from './CaregiverSafetyTab'
 
 type PetState = { mood: number; energy: number; appetite: number; health: number; activity: number }
 type Pet = {
@@ -29,7 +30,7 @@ function tierClass(tier: string) {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<'match' | 'avatar' | 'ledger' | 'campaign'>('match')
+  const [tab, setTab] = useState<'match' | 'avatar' | 'ledger' | 'campaign' | 'safety'>('match')
   const [pets, setPets] = useState<Pet[]>([])
   const [selectedPetId, setSelectedPetId] = useState('PET-001')
 
@@ -169,6 +170,7 @@ export default function App() {
         <button className={tab === 'avatar' ? 'active' : ''} onClick={() => setTab('avatar')}>2. Live Avatar & Care Log</button>
         <button className={tab === 'ledger' ? 'active' : ''} onClick={() => setTab('ledger')}>3. Transparency & Ledger</button>
         <button className={tab === 'campaign' ? 'active' : ''} onClick={() => setTab('campaign')}>4. AI Fundraising Studio</button>
+        <button className={tab === 'safety' ? 'active' : ''} onClick={() => setTab('safety')}>5. Caregiver Safety</button>
       </div>
 
       {tab === 'match' && (
@@ -343,6 +345,8 @@ export default function App() {
           )}
         </div>
       )}
+      {tab === 'safety' && <CaregiverSafetyTab />}
+
     </div>
   )
 }

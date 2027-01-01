@@ -90,7 +90,7 @@ class LedgerEntry(BaseModel):
         "EXPENSE_SUBMITTED",
         "EXPENSE_APPROVED",
         "EXPENSE_FLAGGED",
-        "PAYOUT_HOLD",
+        "PAYOUT_HOLD", "CAREGIVER_VERIFIED", "CAREGIVER_VERIFICATION_REJECTED",
     ]
     actor_role: str
     payload: dict[str, Any]
@@ -110,3 +110,33 @@ class CampaignResponse(BaseModel):
     social_post: str
     used_fallback: bool
     needs_shelter_verification: bool = True
+
+from typing import Literal
+
+CheckStatus = Literal["pending", "pass", "fail"]
+
+
+class HomeInspection(BaseModel):
+    fenced_or_secured: bool
+    hazards_cleared: bool
+    dedicated_pet_space: bool
+    cleanliness_score: float
+    video_walkthrough_hash: str
+    inspector_id: str
+    notes: str = ""
+
+
+class CaregiverVerification(BaseModel):
+    caregiver_id: str
+    consent_signed: bool
+    kyc_status: CheckStatus = "pending"
+    home_check_status: CheckStatus = "pending"
+    home_inspection: HomeInspection | None = None
+    background_status: CheckStatus = "pending"
+    violence_flag: bool = False
+    fitness_clearance_status: CheckStatus = "pending"
+    medical_clearance_status: CheckStatus = "pending"
+    references_verified_count: int = 0
+    reviewer_id: str | None = None
+    evidence_bundle_hash: str | None = None
+    overall_verified: bool = False
