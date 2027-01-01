@@ -1,0 +1,56 @@
+[
+  {
+    "id": "EXP-001",
+    "pet_id": "PET-001",
+    "category": "food",
+    "amount_inr": 1800,
+    "benchmark_inr": 1900,
+    "vendor": "PetCare Mart",
+    "receipt_hash": "abc101"
+  },
+  {
+    "id": "EXP-002",
+    "pet_id": "PET-001",
+    "category": "vet",
+    "amount_inr": 1200,
+    "benchmark_inr": 1100,
+    "vendor": "City Vet Clinic",
+    "receipt_hash": "abc102"
+  },
+  {
+    "id": "EXP-003",
+    "pet_id": "PET-002",
+    "category": "food",
+    "amount_inr": 1100,
+    "benchmark_inr": 1050,
+    "vendor": "HappyPaws Store",
+    "receipt_hash": "abc103"
+  },
+  {
+    "id": "EXP-004",
+    "pet_id": "PET-003",
+    "category": "medication",
+    "amount_inr": 1600,
+    "benchmark_inr": 1500,
+    "vendor": "VetMed Pharmacy",
+    "receipt_hash": "abc104"
+  },
+  {
+    "id": "EXP-005",
+    "pet_id": "PET-003",
+    "category": "food",
+    "amount_inr": 2500,
+    "benchmark_inr": 2400,
+    "vendor": "PetCare Mart",
+    "receipt_hash": "abc105"
+  },
+  {
+    "id": "EXP-006",
+    "pet_id": "PET-001",
+    "category": "vet",
+    "amount_inr": 9500,
+    "benchmark_inr": 1100,
+    "vendor": "Unknown Clinic",
+    "receipt_hash": "abc106"
+  }
+]

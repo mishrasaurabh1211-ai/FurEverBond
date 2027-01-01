@@ -1,0 +1,142 @@
+﻿import json
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from backend.app.core.config import settings
+from backend.app.ml.anomaly_detector import AnomalyResult, ExpenseAnomalyDetector
+from backend.app.models.schemas import ExpenseRecord, LedgerEntry
+from backend.app.services.audit_ledger import append_entry, load_entries, verify_chain
+
+router = APIRouter(prefix="/api/ledger", tags=["Audit Ledger & Anomalies"])
+
+
+class LedgerResponse(BaseModel):
+    chain_valid: bool
+    tampered_index: int | None
+    entries: list[LedgerEntry]
+
+
+class ExpenseSubmissionResponse(BaseModel):
+    expense: ExpenseRecord
+    anomaly: AnomalyResult
+    ledger_entry: LedgerEntry
+
+
+class ApprovalRequest(BaseModel):
+    approver_id: str
+    submitter_id: str
+
+
+def _load_seed_expenses() -> list[ExpenseRecord]:
+    path = settings.seed_dir / "expenses.json"
+    if not path.exists():
+        return []
+    raw = json.loads(path.read_text(encoding="utf-8-sig"))
+    return [ExpenseRecord.model_validate(e) for e in raw]
+
+
+@router.get("", response_model=LedgerResponse)
+def get_ledger():
+    entries = load_entries(settings.ledger_file)
+    valid, bad_idx = verify_chain(settings.ledger_file)
+    return LedgerResponse(chain_valid=valid, tampered_index=bad_idx, entries=entries)
+
+
+@router.get("/summary/{pet_id}")
+def get_pet_ledger_summary(pet_id: str):
+    entries = load_entries(settings.ledger_file)
+    donated = 0.0
+    approved = 0.0
+    held = 0.0
+    expenses = []
+
+    for e in entries:
+        if e.payload.get("pet_id") != pet_id:
+            continue
+        if e.event_type == "DONATION":
+            donated += float(e.payload.get("amount_inr", 0.0))
+        elif e.event_type == "EXPENSE_APPROVED":
+            approved += float(e.payload.get("amount_inr", 0.0))
+            expenses.append(e.model_dump())
+        elif e.event_type in ("EXPENSE_FLAGGED", "PAYOUT_HOLD"):
+            held += float(e.payload.get("amount_inr", 0.0))
+            expenses.append(e.model_dump())
+        elif e.event_type == "EXPENSE_SUBMITTED":
+            expenses.append(e.model_dump())
+
+    valid, _ = verify_chain(settings.ledger_file)
+    return {
+        "pet_id": pet_id,
+        "chain_valid": valid,
+        "total_donated_inr": round(donated, 2),
+        "total_approved_spend_inr": round(approved, 2),
+        "pending_holds_inr": round(held, 2),
+        "available_balance_inr": round(donated - approved, 2),
+        "expenses": expenses,
+    }
+
+
+@router.post("/expenses", response_model=ExpenseSubmissionResponse)
+def submit_expense(expense: ExpenseRecord):
+    baseline = _load_seed_expenses()
+    existing_entries = load_entries(settings.ledger_file)
+    seen_hashes = {
+        e.payload["receipt_hash"]
+        for e in existing_entries
+        if "receipt_hash" in e.payload
+    }
+
+    detector = ExpenseAnomalyDetector(settings.anomaly)
+    result = detector.evaluate(expense, baseline, seen_hashes)
+
+    event_type = "EXPENSE_FLAGGED" if result.is_flagged else "EXPENSE_SUBMITTED"
+    payload = {
+        **expense.model_dump(),
+        "payout_action": result.payout_action,
+        "anomaly_score": result.anomaly_score,
+        "reasons": result.reasons,
+    }
+    entry = append_entry(
+        settings.ledger_file,
+        event_type=event_type,
+        actor_role="caregiver",
+        payload=payload,
+    )
+    if result.is_flagged:
+        append_entry(
+            settings.ledger_file,
+            event_type="PAYOUT_HOLD",
+            actor_role="system_anomaly_guard",
+            payload={
+                "expense_id": expense.id,
+                "pet_id": expense.pet_id,
+                "amount_inr": expense.amount_inr,
+                "reasons": result.reasons,
+            },
+        )
+
+    return ExpenseSubmissionResponse(
+        expense=expense,
+        anomaly=result,
+        ledger_entry=entry,
+    )
+
+
+@router.post("/expenses/{expense_id}/approve", response_model=LedgerEntry)
+def approve_expense(expense_id: str, req: ApprovalRequest):
+    if req.approver_id.strip() == req.submitter_id.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Two-step approval violation: approver_id must differ from submitter_id.",
+        )
+
+    entry = append_entry(
+        settings.ledger_file,
+        event_type="EXPENSE_APPROVED",
+        actor_role="shelter_coordinator",
+        payload={
+            "expense_id": expense_id,
+            "approver_id": req.approver_id,
+            "submitter_id": req.submitter_id,
+        },
+    )
+    return entry

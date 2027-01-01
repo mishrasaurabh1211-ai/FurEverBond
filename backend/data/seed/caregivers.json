@@ -1,0 +1,42 @@
+[
+  {
+    "id": "CG-001",
+    "name": "Ananya Roy",
+    "location": "Kolkata",
+    "daily_hours_available": 3.5,
+    "experience_years": 4,
+    "preferred_species": [
+      "Dog",
+      "Cat"
+    ],
+    "max_care_level": "high",
+    "kyc_verified": true,
+    "trust_score": 0.94
+  },
+  {
+    "id": "CG-002",
+    "name": "Rohan Das",
+    "location": "Kolkata",
+    "daily_hours_available": 2.0,
+    "experience_years": 1.5,
+    "preferred_species": [
+      "Cat"
+    ],
+    "max_care_level": "moderate",
+    "kyc_verified": true,
+    "trust_score": 0.82
+  },
+  {
+    "id": "CG-003",
+    "name": "Meera Sen",
+    "location": "Howrah",
+    "daily_hours_available": 4.0,
+    "experience_years": 5,
+    "preferred_species": [
+      "Dog"
+    ],
+    "max_care_level": "high",
+    "kyc_verified": true,
+    "trust_score": 0.91
+  }
+]

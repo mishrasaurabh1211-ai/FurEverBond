@@ -1,0 +1,65 @@
+[
+  {
+    "id": "PET-001",
+    "name": "Milo",
+    "species": "Dog",
+    "breed": "Indie Mix",
+    "age_years": 2.5,
+    "weight_kg": 14.0,
+    "location": "Kolkata",
+    "monthly_budget_inr": 4500,
+    "care_level": "moderate",
+    "health_notes": "Vaccinated, recovering from minor paw injury",
+    "vet_verified": true,
+    "shelter_name": "Paws & Care Shelter Kolkata",
+    "state": {
+      "mood": 0.78,
+      "energy": 0.72,
+      "appetite": 0.85,
+      "health": 0.8,
+      "activity": 0.7
+    }
+  },
+  {
+    "id": "PET-002",
+    "name": "Luna",
+    "species": "Cat",
+    "breed": "Domestic Shorthair",
+    "age_years": 1.2,
+    "weight_kg": 3.8,
+    "location": "Kolkata",
+    "monthly_budget_inr": 2800,
+    "care_level": "low",
+    "health_notes": "Healthy, playful, sterilized",
+    "vet_verified": true,
+    "shelter_name": "Hope Animal Rescue",
+    "state": {
+      "mood": 0.88,
+      "energy": 0.84,
+      "appetite": 0.9,
+      "health": 0.95,
+      "activity": 0.8
+    }
+  },
+  {
+    "id": "PET-003",
+    "name": "Rocky",
+    "species": "Dog",
+    "breed": "Labrador Mix",
+    "age_years": 6.0,
+    "weight_kg": 26.0,
+    "location": "Howrah",
+    "monthly_budget_inr": 6500,
+    "care_level": "high",
+    "health_notes": "Senior dog, mild arthritis, daily supplements needed",
+    "vet_verified": true,
+    "shelter_name": "Paws & Care Shelter Kolkata",
+    "state": {
+      "mood": 0.65,
+      "energy": 0.45,
+      "appetite": 0.78,
+      "health": 0.62,
+      "activity": 0.4
+    }
+  }
+]

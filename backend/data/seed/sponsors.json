@@ -1,0 +1,23 @@
+[
+  {
+    "id": "SP-001",
+    "name": "Arjun Mehta",
+    "location": "Kolkata",
+    "monthly_budget_inr": 5000,
+    "preferred_species": [
+      "Dog"
+    ],
+    "preferred_care_level": "moderate"
+  },
+  {
+    "id": "SP-002",
+    "name": "Priya Nair",
+    "location": "Bengaluru",
+    "monthly_budget_inr": 3500,
+    "preferred_species": [
+      "Cat",
+      "Dog"
+    ],
+    "preferred_care_level": "low"
+  }
+]
