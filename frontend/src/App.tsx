@@ -169,11 +169,11 @@ export default function App() {
 
       <CrowdfundingBanner petId={selectedPetId} petName={selectedPet?.name || "Milo"} />
       <div className="tabs">
-        <button className={tab === 'match' ? 'active' : ''} onClick={() => setTab('match')}>1. Smart Match</button>
-        <button className={tab === 'avatar' ? 'active' : ''} onClick={() => setTab('avatar')}>2. Live Avatar & Care Log</button>
-        <button className={tab === 'ledger' ? 'active' : ''} onClick={() => setTab('ledger')}>3. Transparency & Ledger</button>
-        <button className={tab === 'campaign' ? 'active' : ''} onClick={() => setTab('campaign')}>4. AI Fundraising Studio</button>
-        <button className={tab === 'safety' ? 'active' : ''} onClick={() => setTab('safety')}>5. Caregiver Safety</button>
+        <button className={tab === 'match' ? 'active' : ''} onClick={() => setTab('match')}>1. Sponsor Match</button>
+        <button className={tab === 'avatar' ? 'active' : ''} onClick={() => setTab('avatar')}>2. Proof-of-Care Avatar</button>
+        <button className={tab === 'ledger' ? 'active' : ''} onClick={() => setTab('ledger')}>3. Escrow & Audit Ledger</button>
+        <button className={tab === 'campaign' ? 'active' : ''} onClick={() => setTab('campaign')}>4. AI Campaign Launchpad</button>
+        <button className={tab === 'safety' ? 'active' : ''} onClick={() => setTab('safety')}>5. Beneficiary Verification</button>
       </div>
 
       {tab === 'match' && (
