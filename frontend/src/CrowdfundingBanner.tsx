@@ -32,21 +32,20 @@ export default function CrowdfundingBanner({
       .then((data) => {
         const entries = Array.isArray(data?.entries) ? data.entries : Array.isArray(data) ? data : [];
         const donationEntries = entries.filter(
-          (e: { event_type?: string; payload?: { pet_id?: string; amount?: number } }) =>
+          (e: { event_type?: string; payload?: { pet_id?: string; amount?: number; amount_inr?: number } }) =>
             e.event_type === "DONATION" && (!e.payload?.pet_id || e.payload.pet_id === petId)
         );
         if (donationEntries.length > 0) {
           const extra = donationEntries.reduce(
-            (sum: number, e: { payload?: { amount?: number } }) => sum + Number(e.payload?.amount || 0),
+            (sum: number, e: { payload?: { amount?: number; amount_inr?: number } }) =>
+              sum + Number(e.payload?.amount_inr ?? e.payload?.amount ?? 0),
             0
           );
           setRaised(baseRaised + extra);
           setDonors(baseDonors + donationEntries.length);
         }
       })
-      .catch(() => {
-        // Keep seeded defaults when offline
-      });
+      .catch(() => {});
   }, [petId, baseRaised, baseDonors]);
 
   const pct = Math.min(100, Math.round((raised / goalAmount) * 100));
@@ -68,25 +67,64 @@ export default function CrowdfundingBanner({
             pet_id: petId,
             pet_name: petName,
             amount: finalAmount,
+            amount_inr: finalAmount,
             currency: "INR",
-            note: `Crowdfunding sponsorship for ${petName}`,
+            allocation_mode: "direct",
+            note: `Direct virtual adoption sponsorship for ${petName}`,
           },
         }),
       });
 
       setRaised((r) => r + finalAmount);
       setDonors((d) => d + 1);
-
-      if (resp.ok) {
-        setStatusMsg(`Recorded ₹${finalAmount.toLocaleString("en-IN")} DONATION for ${petName} in the SHA-256 audit ledger.`);
-        onDonated?.();
-      } else {
-        setStatusMsg(`Sponsored ₹${finalAmount.toLocaleString("en-IN")} for ${petName} (updated locally — verify /api/ledger/append route).`);
-      }
+      setStatusMsg(
+        resp.ok
+          ? `Direct sponsorship: ₹${finalAmount.toLocaleString("en-IN")} recorded for ${petName} (${petId}) in SHA-256 ledger.`
+          : `Sponsored ₹${finalAmount.toLocaleString("en-IN")} for ${petName} (local fallback).`
+      );
+      if (resp.ok) onDonated?.();
     } catch {
       setRaised((r) => r + finalAmount);
       setDonors((d) => d + 1);
       setStatusMsg(`Sponsored ₹${finalAmount.toLocaleString("en-IN")} for ${petName} (offline demo mode).`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleAutoAllot() {
+    if (amount <= 0) return;
+    setBusy(true);
+    setStatusMsg(null);
+
+    try {
+      const resp = await fetch("/api/ledger/donate/auto-allot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          donor_name: donorName.trim() || "Anonymous Sponsor",
+          amount_inr: amount,
+        }),
+      });
+
+      if (resp.ok) {
+        const data = await resp.json();
+        const chosen = data.allocated_pet_id;
+        if (chosen === petId) {
+          setRaised((r) => r + amount);
+          setDonors((d) => d + 1);
+        }
+        setStatusMsg(
+          `No-Pet-Ignored Pool: Your ₹${amount.toLocaleString("en-IN")} was fairly allotted to ${chosen} (now ₹${Number(
+            data.new_raised_inr
+          ).toLocaleString("en-IN")} / ₹${Number(data.goal_inr).toLocaleString("en-IN")}) and hash-chained!`
+        );
+        onDonated?.();
+      } else {
+        setStatusMsg("Auto-allot endpoint unavailable — restart backend and try again.");
+      }
+    } catch {
+      setStatusMsg("Could not reach backend for auto-allot.");
     } finally {
       setBusy(false);
     }
@@ -108,7 +146,7 @@ export default function CrowdfundingBanner({
             Live Crowdfunding Goal — {petName} ({petId})
           </strong>
           <div style={{ fontSize: 13, color: "#475569" }}>
-            ₹{raised.toLocaleString("en-IN")} raised of ₹{goalAmount.toLocaleString("en-IN")} · {donors} sponsors
+            ₹{raised.toLocaleString("en-IN")} raised of ₹{goalAmount.toLocaleString("en-IN")} · {donors} co-sponsors
           </div>
         </div>
         <span
@@ -176,7 +214,24 @@ export default function CrowdfundingBanner({
             cursor: "pointer",
           }}
         >
-          {busy ? "Recording..." : `Sponsor ₹${amount}`}
+          {busy ? "Recording..." : `Adopt & Sponsor ${petName} (₹${amount})`}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleAutoAllot}
+          style={{
+            padding: "7px 14px",
+            borderRadius: 8,
+            border: "none",
+            background: "#2563eb",
+            color: "#ffffff",
+            fontWeight: 600,
+            fontSize: 13,
+            cursor: "pointer",
+          }}
+        >
+          Auto-Allot a Pet (No Pet Ignored)
         </button>
         {[250, 500, 1000].map((preset) => (
           <button
@@ -200,7 +255,7 @@ export default function CrowdfundingBanner({
       </div>
 
       {statusMsg && (
-        <div style={{ marginTop: 10, fontSize: 12, color: "#166534", fontWeight: 500 }}>
+        <div style={{ marginTop: 10, fontSize: 12, color: "#1e3a8a", fontWeight: 500 }}>
           {statusMsg}
         </div>
       )}

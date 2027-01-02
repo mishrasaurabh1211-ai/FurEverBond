@@ -162,3 +162,59 @@ def append_ledger_event(req: AppendLedgerRequest):
         payload=payload,
     )
     return entry
+
+class AutoAllotRequest(BaseModel):
+    donor_name: str = "Anonymous Sponsor"
+    amount_inr: float
+    pet_ids: list[str] = ["PET-001", "PET-002", "PET-003", "PET-004"]
+    goal_per_pet_inr: float = 10000.0
+
+
+@router.post("/donate/auto-allot")
+def auto_allot_donation(req: AutoAllotRequest):
+    import random
+
+    if req.amount_inr <= 0 or not req.pet_ids:
+        raise HTTPException(status_code=400, detail="amount_inr must be > 0 and pet_ids non-empty.")
+
+    entries = load_entries(settings.ledger_file)
+    raised = {pid: 0.0 for pid in req.pet_ids}
+    sponsors = {pid: set() for pid in req.pet_ids}
+
+    for e in entries:
+        if e.event_type == "DONATION":
+            pid = e.payload.get("pet_id")
+            if pid in raised:
+                raised[pid] += float(e.payload.get("amount_inr", e.payload.get("amount", 0.0)))
+                sponsors[pid].add(e.payload.get("donor_name", "anon"))
+
+    # Fairness weight: pets furthest below goal & with fewest sponsors get higher probability
+    weights = []
+    for pid in req.pet_ids:
+        remaining = max(50.0, req.goal_per_pet_inr - raised[pid])
+        sponsor_penalty = 1.0 + len(sponsors[pid])
+        weights.append(remaining / sponsor_penalty)
+
+    chosen_pet_id = random.choices(req.pet_ids, weights=weights, k=1)[0]
+    new_raised = round(raised[chosen_pet_id] + req.amount_inr, 2)
+
+    entry = append_entry(
+        settings.ledger_file,
+        event_type="DONATION",
+        actor_role="sponsor",
+        payload={
+            "pet_id": chosen_pet_id,
+            "donor_name": req.donor_name.strip() or "Anonymous Sponsor",
+            "amount_inr": float(req.amount_inr),
+            "currency": "INR",
+            "allocation_mode": "auto_fair_random",
+            "note": f"Auto-allotted via No-Pet-Ignored fairness pool to {chosen_pet_id}",
+        },
+    )
+    return {
+        "allocated_pet_id": chosen_pet_id,
+        "previous_raised_inr": round(raised[chosen_pet_id], 2),
+        "new_raised_inr": new_raised,
+        "goal_inr": req.goal_per_pet_inr,
+        "ledger_entry": entry.model_dump(),
+    }
