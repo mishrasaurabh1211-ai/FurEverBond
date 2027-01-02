@@ -140,3 +140,25 @@ def approve_expense(expense_id: str, req: ApprovalRequest):
         },
     )
     return entry
+
+class AppendLedgerRequest(BaseModel):
+    event_type: str = "DONATION"
+    actor: str = "sponsor"
+    payload: dict = {}
+
+
+@router.post("/append", response_model=LedgerEntry)
+def append_ledger_event(req: AppendLedgerRequest):
+    payload = dict(req.payload or {})
+    if "amount_inr" not in payload and "amount" in payload:
+        payload["amount_inr"] = float(payload["amount"])
+    if "donor_name" not in payload and req.actor:
+        payload["donor_name"] = req.actor
+
+    entry = append_entry(
+        settings.ledger_file,
+        event_type=req.event_type,
+        actor_role="sponsor" if req.event_type == "DONATION" else req.actor,
+        payload=payload,
+    )
+    return entry
