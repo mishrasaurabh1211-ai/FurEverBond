@@ -2,6 +2,7 @@
 import './App.css'
 import CaregiverSafetyTab from './CaregiverSafetyTab'
 import PetAvatar from './PetAvatar'
+import CrowdfundingBanner from './CrowdfundingBanner'
 
 type PetState = { mood: number; energy: number; appetite: number; health: number; activity: number }
 type Pet = {
@@ -166,6 +167,7 @@ export default function App() {
         </span>
       </header>
 
+      <CrowdfundingBanner petId={selectedPetId} petName={selectedPet?.name || "Milo"} />
       <div className="tabs">
         <button className={tab === 'match' ? 'active' : ''} onClick={() => setTab('match')}>1. Smart Match</button>
         <button className={tab === 'avatar' ? 'active' : ''} onClick={() => setTab('avatar')}>2. Live Avatar & Care Log</button>
